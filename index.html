@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Usuários</title>
+    <style>
+        /* Estilo simples para a tabela ficar bonita */
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; }
+        button { font-size: 16px; padding: 10px 15px; cursor: pointer; }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #f2f2f2; }
+        tbody tr:hover { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+    <h1>👨‍💼 Painel de Usuários</h1>
+    <p>Estes são os usuários cadastrados no banco de dados.</p>
+
+    <button id="btnCarregar">Carregar Usuários</button>
+    <hr>
+
+    <table id="tabela-usuarios">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody id="corpo-tabela">
+            <tr>
+                <td colspan="3">Clique no botão para carregar...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        // Pega o botão e o corpo da tabela
+        const btnCarregar = document.getElementById('btnCarregar');
+        const corpoTabela = document.getElementById('corpo-tabela');
+
+        // Adiciona um "ouvinte" de clique no botão
+        btnCarregar.addEventListener('click', async () => {
+            
+            corpoTabela.innerHTML = '<tr><td colspan="3">Carregando...</td></tr>';
+
+            try {
+                // 1. CHAMA A SUA API (o backend)
+                // (Mude a porta 3000 se o seu servidor rodar em outra)
+                const response = await fetch('http://localhost:3000/usuarios');
+                const usuarios = await response.json();
+
+                // Limpa a tabela
+                corpoTabela.innerHTML = ''; 
+
+                // 2. CRIA A TABELA (o frontend)
+                if (usuarios.length === 0) {
+                    corpoTabela.innerHTML = '<tr><td colspan="3">Nenhum usuário encontrado.</td></tr>';
+                    return;
+                }
+                
+                // Cria uma linha <tr> para cada usuário
+                usuarios.forEach(usuario => {
+                    const linha = document.createElement('tr');
+                    
+                    linha.innerHTML = `
+                        <td>${usuario.id}</td>
+                        <td>${usuario.nome}</td>
+                        <td>${usuario.email}</td>
+                    `;
+                    
+                    corpoTabela.appendChild(linha);
+                });
+
+            } catch (error) {
+                console.error('Erro ao buscar dados:', error);
+                corpoTabela.innerHTML = '<tr><td colspan="3">Falha ao carregar dados da API.</td></tr>';
+            }
+        });
+    </script>
+</body>
+</html>
